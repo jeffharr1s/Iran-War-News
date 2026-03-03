@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}{{ event.headline[:60] }} — Iran War News{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:12px;">
+  <a href="/timeline" style="color:var(--muted); font-size:13px;">← Timeline</a>
+</div>
+
+<div class="card">
+  <div class="card-title">
+    <span class="badge badge-{{ event.status|lower }}">{{ event.status }}</span>
+    {{ event.headline }}
+  </div>
+  <div class="card-meta">
+    First seen: {{ event.first_seen }} &nbsp;·&nbsp;
+    Last seen: {{ event.last_seen }} &nbsp;·&nbsp;
+    {{ items|length }} source(s)
+  </div>
+  {% if event.summary %}
+  <div class="card-body">{{ event.summary }}</div>
+  {% endif %}
+</div>
+
+<!-- Scores -->
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Confidence</div>
+    <div style="font-size:28px; font-weight:700; color:var(--blue);">{{ (event.confidence_score * 100)|round|int }}%</div>
+    <div class="score-bar" style="margin-top:8px;">
+      <div class="score-fill-conf" style="width:{{ (event.confidence_score * 100)|round|int }}%"></div>
+    </div>
+    {% if conf_reasoning %}
+    <div class="evidence-box" style="margin-top:12px;">
+      <div class="evidence-title">Reasoning</div>
+      <div class="evidence-row"><span>Best source type</span><span class="evidence-kw">{{ conf_reasoning.get('best_source_type', '—') }}</span></div>
+      <div class="evidence-row"><span>Base weight</span><span class="evidence-val">{{ conf_reasoning.get('base_weight', '—') }}</span></div>
+      <div class="evidence-row"><span>Independent sources</span><span class="evidence-val">{{ conf_reasoning.get('unique_sources', '—') }}</span></div>
+      <div class="evidence-row"><span>Corroboration boost</span><span class="evidence-val">+{{ conf_reasoning.get('corroboration_boost', 0) }}</span></div>
+      {% if conf_reasoning.get('source_breakdown') %}
+        {% for src, w in conf_reasoning.source_breakdown.items() %}
+        <div class="evidence-row"><span class="badge badge-{{ src }}">{{ src }}</span><span class="evidence-val">weight {{ w }}</span></div>
+        {% endfor %}
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-title">Impact</div>
+    <div style="font-size:28px; font-weight:700; color:var(--orange);">{{ (event.impact_score * 100)|round|int }}%</div>
+    <div class="score-bar" style="margin-top:8px;">
+      <div class="score-fill-impact" style="width:{{ (event.impact_score * 100)|round|int }}%"></div>
+    </div>
+    {% if impact_reasoning and impact_reasoning.get('matched_keywords') %}
+    <div class="evidence-box" style="margin-top:12px;">
+      <div class="evidence-title">Impact Keywords</div>
+      {% for kw, w in impact_reasoning.matched_keywords.items() %}
+      <div class="evidence-row">
+        <span class="evidence-kw">{{ kw }}</span>
+        <span class="evidence-val">{{ w }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Entities / Locations -->
+{% if event.entities or event.locations %}
+<div class="grid-2">
+  {% if event.entities %}
+  <div class="card">
+    <div class="card-title">Actors</div>
+    <div class="watchlist-grid">
+      {% for e in event.entities %}<div class="watchlist-chip">{{ e }}</div>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  {% if event.locations %}
+  <div class="card">
+    <div class="card-title">Locations</div>
+    <div class="watchlist-grid">
+      {% for loc in event.locations %}<div class="watchlist-chip">{{ loc }}</div>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+<!-- Write-up -->
+{% if event.writeup %}
+<div class="writeup-box">
+  <div class="writeup-label">Analysis Write-up</div>
+  <p class="writeup-text">{{ event.writeup }}</p>
+</div>
+{% endif %}
+
+<!-- Credibility -->
+{% if event.credibility %}
+<div class="cred-detail">
+  <div class="cred-bar-row">
+    <div class="cred-label-text">Credibility: <strong>{{ event.credibility.label }}</strong></div>
+    <div class="cred-bar-wrap">
+      <div class="cred-bar">
+        {% set cp = (event.credibility.score * 100)|round|int %}
+        <div class="cred-fill {% if cp >= 70 %}cred-fill-high{% elif cp >= 40 %}cred-fill-mid{% else %}cred-fill-low{% endif %}" style="width:{{ cp }}%"></div>
+      </div>
+    </div>
+    <div class="cred-pct">{{ cp }}%</div>
+  </div>
+  <p class="cred-desc">{{ event.credibility.description }}</p>
+  {% for flag in event.credibility.flags %}
+    <p class="cred-flag">&#x26A0; {{ flag }}</p>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Source bias -->
+{% if event.dominant_bias %}
+<div class="bias-detail">
+  <div class="bias-header {{ event.dominant_bias.css }}">
+    <strong>Source Origin: {{ event.dominant_bias.label }}</strong>
+  </div>
+  <p class="bias-note">{{ event.dominant_bias.note }}</p>
+</div>
+{% endif %}
+
+<!-- Linked Sources -->
+<div class="section-header">Linked Sources ({{ items|length }})</div>
+
+{% if items %}
+<div class="sources-section">
+{% for it in items %}
+<div class="source-row">
+  <div class="source-row-header">
+    <span class="badge badge-{{ it.source_type }}">{{ it.source_type }}</span>
+    {% if it.bias %}
+      <span class="bias-chip-sm {{ it.bias.css }}">{{ it.bias.short }}</span>
+    {% endif %}
+    <span class="source-name">{{ it.source_name }}</span>
+    {% if it.author %}<span class="source-date">by {{ it.author }}</span>{% endif %}
+    {% if it.published_at %}<span class="source-date">{{ it.published_at[:16] }}</span>{% endif %}
+  </div>
+  <div class="source-title-row">
+    {% if it.url %}<a href="{{ it.url }}" target="_blank" class="source-link">{{ it.title }}</a>{% else %}{{ it.title }}{% endif %}
+  </div>
+  {% if it.bias and it.bias.note %}
+    <div class="source-bias-note">{{ it.bias.note }}</div>
+  {% endif %}
+  {% if it.text %}
+  <div style="font-size:12px; color:var(--muted); margin-top:6px;">{{ it.text[:400] }}{% if it.text|length > 400 %}…{% endif %}</div>
+  {% endif %}
+</div>
+{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

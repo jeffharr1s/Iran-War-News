@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Outlook — Iran War News{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Scenario Outlook</h1>
+<p class="page-sub">Rule-based probability estimates. All values are estimates, not predictions. [INFORMATIONAL ONLY]</p>
+
+<div class="disclaimer">
+  Probabilities are computed by a rule-based keyword model applied to recent events.
+  They represent the system's current evidence-weighted estimate, not expert analysis or predictions.
+  Do not act on these values.
+</div>
+
+{% for s in scenarios %}
+<div class="prob-card">
+  <div class="prob-name">{{ s.display_name }}</div>
+  <div class="prob-desc">{{ s.description }}</div>
+
+  <div class="prob-row">
+    <div class="prob-bar-wrap">
+      <div class="prob-bar">
+        {% set pct = (s.probability * 100)|round|int %}
+        <div class="prob-fill {% if pct >= 60 %}prob-fill-high{% elif pct >= 35 %}prob-fill-mid{% else %}prob-fill-low{% endif %}"
+             style="width:{{ pct }}%"></div>
+      </div>
+      {% if s.sparkline %}
+      <div class="sparkline-wrap" title="Last {{ s.sparkline|length }} readings">
+        {% set max_val = s.sparkline|max if s.sparkline else 100 %}
+        {% for v in s.sparkline %}
+        <div class="sparkline-bar" style="height:{{ ((v / (max_val if max_val > 0 else 1)) * 100)|round|int }}%"></div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <div class="prob-pct" style="color: {% if pct >= 60 %}var(--red){% elif pct >= 35 %}var(--yellow){% else %}var(--blue){% endif %};">
+      {{ s.probability_pct }}
+    </div>
+  </div>
+
+  {% if s.ts %}
+  <div style="font-size:11px; color:var(--muted); margin-top:6px;">Last updated: {{ s.ts[:16] }}</div>
+  {% endif %}
+
+  <!-- Evidence -->
+  {% if s.evidence %}
+  <div class="evidence-box">
+    <div class="evidence-title">Evidence Breakdown</div>
+    {% if s.evidence.base_probability is defined %}
+    <div class="evidence-row"><span>Base probability</span><span class="evidence-val">{{ (s.evidence.base_probability * 100)|round|int }}%</span></div>
+    {% endif %}
+    {% if s.evidence.net_adjustment is defined %}
+    <div class="evidence-row">
+      <span>Net adjustment from {{ s.evidence.events_evaluated }} event(s)</span>
+      <span class="evidence-val {% if s.evidence.net_adjustment > 0 %}" style="color:var(--red){% else %}" style="color:var(--green){% endif %}">
+        {{ '%+.1f'|format(s.evidence.net_adjustment * 100) }}pp
+      </span>
+    </div>
+    {% endif %}
+
+    {% if s.evidence.positive_events %}
+    <div style="margin-top:8px; font-size:11px; color:var(--muted); font-weight:600; text-transform:uppercase;">Raising probability:</div>
+    {% for pe in s.evidence.positive_events[:5] %}
+    <div style="font-size:12px; padding:4px 0; border-bottom:1px solid var(--border);">
+      <span style="color:var(--red);">▲ {{ '%+.1f'|format(pe.delta * 100) }}pp</span>
+      &nbsp;{{ pe.headline[:100] }}
+      <div style="color:var(--muted); font-size:11px;">Triggers: {{ pe.matched_triggers|join(', ') }}</div>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if s.evidence.negative_events %}
+    <div style="margin-top:8px; font-size:11px; color:var(--muted); font-weight:600; text-transform:uppercase;">Lowering probability:</div>
+    {% for ne in s.evidence.negative_events[:5] %}
+    <div style="font-size:12px; padding:4px 0; border-bottom:1px solid var(--border);">
+      <span style="color:var(--green);">▼ {{ '%.1f'|format(ne.delta|abs * 100) }}pp</span>
+      &nbsp;{{ ne.headline[:100] }}
+      <div style="color:var(--muted); font-size:11px;">Triggers: {{ ne.matched_triggers|join(', ') }}</div>
+    </div>
+    {% endfor %}
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endfor %}
+{% endblock %}

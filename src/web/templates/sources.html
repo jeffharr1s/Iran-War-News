@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Sources — Iran War News{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Raw Sources</h1>
+<p class="page-sub">{{ items|length }} item(s). Each entry shows source bias and origin. Click to expand full text.</p>
+
+<form method="get" action="/sources">
+  <div class="filter-bar">
+    <div class="filter-group">
+      <label>Source type</label>
+      <select name="source_type">
+        <option value="">All types</option>
+        {% for st in source_types %}
+        <option value="{{ st }}" {% if st == selected_type %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Keyword</label>
+      <input type="text" name="keyword" value="{{ keyword }}" placeholder="Filter title/text…" />
+    </div>
+    <div class="filter-group">
+      <label>Hours</label>
+      <select name="hours">
+        {% for h in [6, 12, 24, 48, 72, 168] %}
+        <option value="{{ h }}" {% if h == hours %}selected{% endif %}>{{ h }}h</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn">Filter</button>
+    <a href="/sources" class="btn" style="background:var(--bg3);color:var(--muted);">Reset</a>
+  </div>
+</form>
+
+{% if items %}
+{% for it in items %}
+<details class="source-details">
+  <summary class="source-summary">
+    <div class="source-summary-header">
+      <span class="badge badge-{{ it.source_type }}">{{ it.source_type }}</span>
+      {% if it.bias %}
+        <span class="bias-chip {{ it.bias.css }}">{{ it.bias.short }}</span>
+      {% endif %}
+      <span class="source-name">{{ it.source_name }}</span>
+      {% if it.author %}<span class="source-author">by {{ it.author }}</span>{% endif %}
+      {% if it.published_at %}<span class="source-date">{{ it.published_at[:16] }}</span>{% endif %}
+      <span class="expand-hint">▸ expand</span>
+    </div>
+    <div class="source-summary-title">
+      {% if it.url %}
+        <a href="{{ it.url }}" target="_blank" class="source-link" onclick="event.stopPropagation()">{{ it.title }}</a>
+      {% else %}
+        {{ it.title }}
+      {% endif %}
+    </div>
+    {% if it.text %}
+      <div class="source-teaser">{{ it.text[:180] }}{% if it.text|length > 180 %}…{% endif %}</div>
+    {% endif %}
+  </summary>
+
+  <!-- Expanded -->
+  <div class="source-body">
+    <!-- Bias explanation -->
+    {% if it.bias %}
+    <div class="bias-detail">
+      <div class="bias-header {{ it.bias.css }}">
+        <strong>Source Origin: {{ it.bias.label }}</strong>
+      </div>
+      <p class="bias-note">{{ it.bias.note }}</p>
+    </div>
+    {% endif %}
+
+    <!-- Full text -->
+    {% if it.text %}
+    <div class="full-text-box">
+      <div class="full-text-label">Full Text</div>
+      <p class="full-text">{{ it.text }}</p>
+    </div>
+    {% endif %}
+
+    <!-- Metadata -->
+    <div class="item-meta-grid">
+      <div class="meta-row"><span class="meta-key">Source type</span><span class="meta-val badge badge-{{ it.source_type }}">{{ it.source_type }}</span></div>
+      <div class="meta-row"><span class="meta-key">Source name</span><span class="meta-val">{{ it.source_name }}</span></div>
+      {% if it.author %}<div class="meta-row"><span class="meta-key">Author</span><span class="meta-val">{{ it.author }}</span></div>{% endif %}
+      {% if it.published_at %}<div class="meta-row"><span class="meta-key">Published</span><span class="meta-val">{{ it.published_at[:19] }}</span></div>{% endif %}
+      <div class="meta-row"><span class="meta-key">Item ID</span><span class="meta-val mono">{{ it.item_id }}</span></div>
+      {% if it.url %}<div class="meta-row"><span class="meta-key">URL</span><span class="meta-val"><a href="{{ it.url }}" target="_blank" class="source-link">{{ it.url[:80] }}{% if it.url|length > 80 %}…{% endif %}</a></span></div>{% endif %}
+    </div>
+  </div>
+</details>
+{% endfor %}
+{% else %}
+<div class="empty-state">
+  <h3>No items found</h3>
+  <p>Adjust filters or run <code>python -m src.app refresh-once</code>.</p>
+</div>
+{% endif %}
+{% endblock %}

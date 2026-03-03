@@ -1,0 +1,958 @@
+/* Iran War News — Local Dashboard Styles */
+:root {
+  --bg: #0d1117;
+  --bg2: #161b22;
+  --bg3: #21262d;
+  --border: #30363d;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --link: #58a6ff;
+  --green: #3fb950;
+  --yellow: #d29922;
+  --red: #f85149;
+  --orange: #e3823f;
+  --blue: #388bfd;
+  --purple: #8957e5;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── Nav ──────────────────────────────────────────────────────────────────── */
+nav {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 52px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+nav .brand {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--text);
+  white-space: nowrap;
+}
+nav .brand span { color: var(--red); }
+nav a {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+  transition: color .15s, border-color .15s;
+}
+nav a:hover, nav a.active {
+  color: var(--text);
+  border-bottom-color: var(--blue);
+  text-decoration: none;
+}
+nav .spacer { flex: 1; }
+nav .status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  display: inline-block;
+  margin-right: 6px;
+}
+nav .status-text { color: var(--muted); font-size: 12px; }
+
+/* ── Layout ───────────────────────────────────────────────────────────────── */
+.container { max-width: 1200px; margin: 0 auto; padding: 24px 24px; }
+.page-title { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+.page-sub { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+.disclaimer {
+  background: #1c1f26;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--yellow);
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+
+/* ── Grid ─────────────────────────────────────────────────────────────────── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+@media (max-width: 860px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+/* ── Cards ────────────────────────────────────────────────────────────────── */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.card-title {
+  font-size: 15px; font-weight: 600;
+  margin-bottom: 8px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-meta { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+.card-body { font-size: 13px; }
+
+/* ── Status badges ────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.badge-unconfirmed { background: rgba(248,81,73,.15); color: var(--red); border: 1px solid rgba(248,81,73,.3); }
+.badge-developing  { background: rgba(226,192,68,.15); color: var(--yellow); border: 1px solid rgba(226,192,68,.3); }
+.badge-confirmed   { background: rgba(63,185,80,.15); color: var(--green); border: 1px solid rgba(63,185,80,.3); }
+.badge-rss      { background: rgba(88,166,255,.1); color: var(--blue); }
+.badge-reddit   { background: rgba(227,130,63,.1); color: var(--orange); }
+.badge-gdelt    { background: rgba(137,87,229,.1); color: var(--purple); }
+.badge-official { background: rgba(63,185,80,.1); color: var(--green); }
+.badge-youtube  { background: rgba(248,81,73,.1); color: var(--red); }
+.badge-x        { background: rgba(139,148,158,.1); color: var(--muted); }
+
+/* ── Confidence / impact bars ─────────────────────────────────────────────── */
+.score-bar-wrap { margin-top: 8px; }
+.score-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; display: flex; justify-content: space-between; }
+.score-bar { height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+.score-fill-conf   { height: 100%; background: linear-gradient(90deg, var(--blue), var(--purple)); border-radius: 3px; }
+.score-fill-impact { height: 100%; background: linear-gradient(90deg, var(--yellow), var(--red)); border-radius: 3px; }
+
+/* ── Probability bars (outlook) ───────────────────────────────────────────── */
+.prob-section { margin-bottom: 24px; }
+.prob-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+}
+.prob-name { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.prob-desc { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+.prob-row { display: flex; align-items: center; gap: 12px; }
+.prob-bar-wrap { flex: 1; }
+.prob-bar { height: 16px; background: var(--bg3); border-radius: 8px; overflow: hidden; }
+.prob-fill { height: 100%; border-radius: 8px; transition: width .3s; }
+.prob-fill-low  { background: linear-gradient(90deg, #1f6feb, #388bfd); }
+.prob-fill-mid  { background: linear-gradient(90deg, #d29922, #e3823f); }
+.prob-fill-high { background: linear-gradient(90deg, #da3633, #f85149); }
+.prob-pct { font-size: 18px; font-weight: 700; min-width: 48px; text-align: right; }
+.sparkline-wrap { display: flex; align-items: flex-end; gap: 2px; height: 32px; margin-top: 8px; }
+.sparkline-bar { flex: 1; background: var(--blue); border-radius: 2px 2px 0 0; opacity: 0.7; min-width: 4px; }
+
+/* ── Tables ───────────────────────────────────────────────────────────────── */
+.table-wrap { overflow-x: auto; margin-top: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  text-align: left; padding: 8px 12px;
+  background: var(--bg3);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+}
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+tr:hover td { background: var(--bg3); }
+.td-url { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── Timeline ─────────────────────────────────────────────────────────────── */
+.timeline-entry {
+  border-left: 3px solid var(--border);
+  padding: 0 0 24px 20px;
+  position: relative;
+  margin-left: 8px;
+}
+.timeline-entry::before {
+  content: '';
+  position: absolute;
+  left: -7px; top: 4px;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--bg3);
+  border: 2px solid var(--border);
+}
+.timeline-entry.status-confirmed::before { border-color: var(--green); background: rgba(63,185,80,.2); }
+.timeline-entry.status-developing::before { border-color: var(--yellow); background: rgba(210,153,34,.2); }
+.timeline-entry.status-unconfirmed::before { border-color: var(--red); background: rgba(248,81,73,.2); }
+.timeline-meta { font-size: 11px; color: var(--muted); margin-bottom: 6px; display: flex; gap: 10px; flex-wrap: wrap; }
+.timeline-headline { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.timeline-summary { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+.timeline-citations { font-size: 12px; color: var(--muted); }
+.timeline-citations a { color: var(--link); }
+
+/* ── Source list ──────────────────────────────────────────────────────────── */
+.source-item { border-bottom: 1px solid var(--border); padding: 12px 0; }
+.source-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+.source-title a { color: var(--text); }
+.source-title a:hover { color: var(--link); }
+.source-meta { font-size: 11px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* ── Risk watchlist ───────────────────────────────────────────────────────── */
+.watchlist-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.watchlist-chip {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 4px 12px;
+  font-size: 12px;
+  display: flex; align-items: center; gap: 6px;
+}
+.watchlist-chip .count {
+  background: var(--blue);
+  color: #fff;
+  border-radius: 8px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* ── Evidence boxes ───────────────────────────────────────────────────────── */
+.evidence-box {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-top: 12px;
+  font-size: 12px;
+}
+.evidence-title { font-weight: 600; margin-bottom: 8px; color: var(--muted); text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }
+.evidence-row { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid var(--border); }
+.evidence-row:last-child { border-bottom: none; }
+.evidence-kw { color: var(--yellow); font-family: monospace; }
+.evidence-val { color: var(--muted); }
+
+/* ── Filter bar ───────────────────────────────────────────────────────────── */
+.filter-bar {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;
+}
+.filter-group { display: flex; flex-direction: column; gap: 4px; }
+.filter-group label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+.filter-group input, .filter-group select {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 6px 10px;
+  font-size: 13px;
+  outline: none;
+}
+.filter-group input:focus, .filter-group select:focus { border-color: var(--blue); }
+.btn {
+  background: var(--blue);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 16px;
+  font-size: 13px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.btn:hover { background: #1f6feb; }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+
+/* ── Misc ─────────────────────────────────────────────────────────────────── */
+.empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+.empty-state h3 { font-size: 18px; margin-bottom: 8px; }
+.section-header { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 28px 0 12px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+.tag { background: var(--bg3); border: 1px solid var(--border); border-radius: 4px; padding: 2px 6px; font-size: 11px; color: var(--muted); }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mono { font-family: 'SFMono-Regular', Consolas, monospace; font-size: 12px; }
+
+/* ── Expandable details / summary (brief, timeline, sources) ──────────────── */
+details { margin-bottom: 10px; }
+details[open] > summary .expand-hint { display: none; }
+
+.event-details, .timeline-details, .source-details {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.event-details[open], .timeline-details[open], .source-details[open] {
+  border-color: var(--blue);
+}
+
+.event-summary, .timeline-summary-row, .source-summary {
+  cursor: pointer;
+  padding: 14px 16px;
+  list-style: none;
+  user-select: none;
+}
+.event-summary::-webkit-details-marker,
+.timeline-summary-row::-webkit-details-marker,
+.source-summary::-webkit-details-marker { display: none; }
+
+.event-summary:hover, .timeline-summary-row:hover, .source-summary:hover {
+  background: var(--bg3);
+}
+
+.expand-hint {
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* Brief — event summary rows */
+.summary-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.summary-time { font-size: 11px; color: var(--muted); }
+.summary-headline { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.summary-teaser { font-size: 13px; color: var(--muted); margin-bottom: 6px; line-height: 1.5; }
+.summary-meta {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  font-size: 11px; color: var(--muted);
+}
+
+/* Brief — event expanded body */
+.event-body {
+  padding: 0 16px 16px;
+  border-top: 1px solid var(--border);
+  margin-top: 0;
+}
+
+/* ── Timeline-specific ────────────────────────────────────────────────────── */
+.timeline-summary-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.tl-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--bg3);
+  border: 2px solid var(--border);
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+.timeline-details.status-confirmed .tl-dot { border-color: var(--green); background: rgba(63,185,80,.25); }
+.timeline-details.status-developing .tl-dot { border-color: var(--yellow); background: rgba(210,153,34,.25); }
+.timeline-details.status-unconfirmed .tl-dot { border-color: var(--red); background: rgba(248,81,73,.25); }
+
+.tl-content { flex: 1; min-width: 0; }
+.tl-meta-row {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.tl-time { font-size: 11px; color: var(--muted); }
+.tl-headline { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.tl-teaser { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.tl-stats {
+  display: flex; gap: 12px; flex-wrap: wrap;
+  font-size: 11px; color: var(--muted);
+}
+.tl-body {
+  padding: 0 16px 16px 38px;
+  border-top: 1px solid var(--border);
+}
+
+/* ── Source-page-specific ─────────────────────────────────────────────────── */
+.source-summary-header {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.source-summary-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+.source-author { font-size: 11px; color: var(--muted); }
+.source-date { font-size: 11px; color: var(--muted); }
+.source-teaser { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+.source-body {
+  padding: 0 16px 16px;
+  border-top: 1px solid var(--border);
+}
+
+/* Full text box */
+.full-text-box {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+.full-text-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin-bottom: 6px; }
+.full-text { font-size: 13px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+
+/* Metadata grid */
+.item-meta-grid { margin-top: 10px; }
+.meta-row {
+  display: flex; gap: 10px; padding: 4px 0;
+  border-bottom: 1px solid var(--border); font-size: 12px;
+}
+.meta-row:last-child { border-bottom: none; }
+.meta-key { color: var(--muted); min-width: 100px; flex-shrink: 0; }
+.meta-val { color: var(--text); word-break: break-all; }
+
+/* ── Write-up box ─────────────────────────────────────────────────────────── */
+.writeup-box {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--blue);
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin: 12px 0;
+}
+.writeup-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--blue); margin-bottom: 6px; }
+.writeup-text { font-size: 13px; line-height: 1.7; color: var(--text); }
+
+/* ── Bias chips ───────────────────────────────────────────────────────────── */
+.bias-chip {
+  display: inline-flex; align-items: center;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.bias-chip-sm {
+  display: inline-flex; align-items: center;
+  padding: 1px 6px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+/* Iranian state — deep red */
+.bias-iran    { background: rgba(220,60,60,.18); color: #f08080; border-color: rgba(220,60,60,.4); }
+/* US government — steel blue */
+.bias-us      { background: rgba(56,139,253,.18); color: #79b8ff; border-color: rgba(56,139,253,.4); }
+/* Israeli gov — teal/cyan */
+.bias-israel  { background: rgba(0,200,180,.15); color: #4dd9c8; border-color: rgba(0,200,180,.35); }
+/* Western/NATO — cobalt */
+.bias-west    { background: rgba(100,120,240,.18); color: #99aaff; border-color: rgba(100,120,240,.4); }
+/* Gulf state — amber/gold */
+.bias-gulf    { background: rgba(210,153,34,.18); color: #e3b341; border-color: rgba(210,153,34,.4); }
+/* Neutral intl org — silver */
+.bias-neutral { background: rgba(139,148,158,.15); color: #c9d1d9; border-color: rgba(139,148,158,.35); }
+/* Regional — orange */
+.bias-regional { background: rgba(227,130,63,.18); color: #e3a46f; border-color: rgba(227,130,63,.4); }
+/* Independent journalism — green */
+.bias-independent { background: rgba(63,185,80,.15); color: #56d364; border-color: rgba(63,185,80,.35); }
+/* Social/unverified — red-orange warning */
+.bias-social  { background: rgba(248,81,73,.15); color: #ff7b72; border-color: rgba(248,81,73,.35); }
+/* Aggregated — purple */
+.bias-aggregated { background: rgba(137,87,229,.15); color: #b392f0; border-color: rgba(137,87,229,.35); }
+
+/* ── Bias detail box ──────────────────────────────────────────────────────── */
+.bias-detail {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 12px 0;
+}
+.bias-header {
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+}
+/* reuse bias color classes on the header background */
+.bias-iran.bias-header    { background: rgba(220,60,60,.18); }
+.bias-us.bias-header      { background: rgba(56,139,253,.18); }
+.bias-israel.bias-header  { background: rgba(0,200,180,.15); }
+.bias-west.bias-header    { background: rgba(100,120,240,.18); }
+.bias-gulf.bias-header    { background: rgba(210,153,34,.18); }
+.bias-neutral.bias-header { background: rgba(139,148,158,.12); }
+.bias-regional.bias-header   { background: rgba(227,130,63,.18); }
+.bias-independent.bias-header { background: rgba(63,185,80,.12); }
+.bias-social.bias-header  { background: rgba(248,81,73,.15); }
+.bias-aggregated.bias-header { background: rgba(137,87,229,.15); }
+
+.bias-note {
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  background: var(--bg3);
+}
+
+/* ── Credibility chips ────────────────────────────────────────────────────── */
+.cred-chip {
+  display: inline-flex; align-items: center;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.cred-5 { background: rgba(63,185,80,.18);  color: #56d364; border-color: rgba(63,185,80,.4); }   /* Strongly Corroborated */
+.cred-4 { background: rgba(56,139,253,.18); color: #79b8ff; border-color: rgba(56,139,253,.4); }  /* Credibly Reported */
+.cred-3 { background: rgba(210,153,34,.18); color: #e3b341; border-color: rgba(210,153,34,.4); }  /* Partially Corroborated */
+.cred-2 { background: rgba(227,130,63,.18); color: #e3a46f; border-color: rgba(227,130,63,.4); }  /* Single Source */
+.cred-1 { background: rgba(248,81,73,.18);  color: #ff7b72; border-color: rgba(248,81,73,.4); }   /* Unverified / Propaganda */
+
+/* ── Credibility detail bar ───────────────────────────────────────────────── */
+.cred-detail {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin: 12px 0;
+}
+.cred-bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.cred-label-text { font-size: 12px; min-width: 220px; flex-shrink: 0; }
+.cred-bar-wrap { flex: 1; }
+.cred-bar { height: 8px; background: var(--bg2); border-radius: 4px; overflow: hidden; border: 1px solid var(--border); }
+.cred-fill { height: 100%; border-radius: 4px; transition: width .3s; }
+.cred-fill-high { background: linear-gradient(90deg, #2da44e, #56d364); }
+.cred-fill-mid  { background: linear-gradient(90deg, #c6901a, #e3b341); }
+.cred-fill-low  { background: linear-gradient(90deg, #b91c1c, #f85149); }
+.cred-pct { font-size: 13px; font-weight: 700; min-width: 38px; text-align: right; }
+.cred-desc { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.cred-flag { font-size: 11px; color: var(--yellow); margin-top: 4px; }
+
+/* ── Sources section (inside expanded cards) ──────────────────────────────── */
+.sources-section { margin: 12px 0; }
+.sources-label {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .6px; color: var(--muted); margin-bottom: 8px;
+}
+.source-row {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+}
+.source-row-header {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.source-name { font-size: 12px; font-weight: 600; color: var(--text); }
+.source-title-row { font-size: 13px; margin-bottom: 4px; }
+.source-link { color: var(--link); }
+.source-link:hover { text-decoration: underline; }
+.source-bias-note { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+/* ── Score bars (confidence + impact side by side) ────────────────────────── */
+.score-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 12px 0;
+}
+@media (max-width: 600px) { .score-row { grid-template-columns: 1fr; } }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   HISTORICAL TIMELINE (timeline.html)
+══════════════════════════════════════════════════════════════════════════════ */
+
+/* Section header bands */
+.arc-header {
+  background: linear-gradient(90deg, var(--bg2), var(--bg));
+  border-left: 3px solid var(--blue);
+  border-radius: 0 6px 6px 0;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+}
+.arc-title { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.arc-sub   { font-size: 12px; color: var(--muted); }
+
+/* Category filter bar */
+.cat-filter-bar {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 20px;
+}
+.cat-btn {
+  padding: 5px 14px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--muted);
+  text-decoration: none;
+  transition: all .15s;
+}
+.cat-btn:hover { color: var(--text); text-decoration: none; }
+.cat-btn-active { background: var(--bg3); color: var(--text); border-color: var(--blue); }
+
+/* Category color accents */
+.cat-btn-nuclear:hover, .cat-btn-active-nuclear { border-color: #f85149; color: #ff7b72; }
+.cat-btn-military:hover, .cat-btn-active-military { border-color: #e3823f; color: #ffa07a; }
+.cat-btn-political:hover, .cat-btn-active-political { border-color: #388bfd; color: #79b8ff; }
+.cat-btn-economic:hover, .cat-btn-active-economic { border-color: #d29922; color: #e3b341; }
+.cat-btn-proxy:hover, .cat-btn-active-proxy { border-color: #8957e5; color: #b392f0; }
+
+/* Historical milestone timeline */
+.hist-timeline {
+  border-left: 2px solid var(--border);
+  padding-left: 24px;
+  margin-left: 12px;
+  margin-bottom: 24px;
+}
+
+.hist-year-marker {
+  font-size: 20px; font-weight: 800;
+  color: var(--muted);
+  margin: 24px 0 12px -32px;
+  padding-left: 8px;
+  border-left: 4px solid var(--border);
+}
+
+.hist-milestone {
+  margin-bottom: 8px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+}
+.hist-milestone::before {
+  content: '';
+  position: absolute;
+  left: -30px; top: 18px;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--bg3);
+  border: 2px solid var(--border);
+}
+
+/* Significance styling */
+.significance-critical { border-left: 3px solid var(--red); }
+.significance-critical::before { border-color: var(--red); background: rgba(248,81,73,.3); }
+.significance-major { border-left: 3px solid var(--yellow); }
+.significance-major::before { border-color: var(--yellow); background: rgba(210,153,34,.2); }
+
+/* Category dot colors */
+.cat-dot-nuclear   { border-color: #f85149 !important; background: rgba(248,81,73,.25) !important; }
+.cat-dot-military  { border-color: #e3823f !important; background: rgba(227,130,63,.25) !important; }
+.cat-dot-political { border-color: #388bfd !important; background: rgba(56,139,253,.25) !important; }
+.cat-dot-economic  { border-color: #d29922 !important; background: rgba(210,153,34,.25) !important; }
+.cat-dot-proxy     { border-color: #8957e5 !important; background: rgba(137,87,229,.25) !important; }
+
+/* Category chips */
+.cat-chip {
+  display: inline-flex; align-items: center;
+  padding: 2px 8px; border-radius: 10px;
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.3px;
+  border: 1px solid transparent;
+}
+.cat-chip-nuclear   { background: rgba(248,81,73,.15); color: #ff7b72; border-color: rgba(248,81,73,.3); }
+.cat-chip-military  { background: rgba(227,130,63,.15); color: #ffa07a; border-color: rgba(227,130,63,.3); }
+.cat-chip-political { background: rgba(56,139,253,.15); color: #79b8ff; border-color: rgba(56,139,253,.3); }
+.cat-chip-economic  { background: rgba(210,153,34,.15); color: #e3b341; border-color: rgba(210,153,34,.3); }
+.cat-chip-proxy     { background: rgba(137,87,229,.15); color: #b392f0; border-color: rgba(137,87,229,.3); }
+
+/* Significance chips */
+.sig-chip {
+  display: inline-flex; align-items: center;
+  padding: 2px 7px; border-radius: 10px;
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase;
+}
+.sig-critical { background: rgba(248,81,73,.15); color: #ff7b72; border: 1px solid rgba(248,81,73,.3); }
+.sig-major    { background: rgba(210,153,34,.12); color: #e3b341; border: 1px solid rgba(210,153,34,.3); }
+
+/* Actor chips */
+.actor-chip {
+  display: inline-block;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 10px;
+  color: var(--muted);
+  margin-right: 4px;
+}
+
+/* Milestone summary / body */
+.hist-summary {
+  cursor: pointer; list-style: none;
+  padding: 12px 14px;
+  display: flex; align-items: flex-start; gap: 12px;
+}
+.hist-summary::-webkit-details-marker { display: none; }
+.hist-summary:hover { background: var(--bg3); }
+
+.hist-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--bg3);
+  border: 2px solid var(--border);
+  margin-top: 5px; flex-shrink: 0;
+}
+.hist-content { flex: 1; min-width: 0; }
+.hist-meta-row {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.hist-date { font-size: 11px; color: var(--muted); }
+.hist-headline { font-size: 15px; font-weight: 600; margin-bottom: 6px; line-height: 1.4; }
+.hist-actors { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.hist-body {
+  padding: 0 14px 14px 36px;
+  border-top: 1px solid var(--border);
+}
+.hist-section-label {
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .6px;
+  color: var(--muted); margin: 10px 0 4px;
+}
+.why-label { color: var(--orange); }
+.hist-text { font-size: 13px; line-height: 1.7; color: var(--text); }
+.why-text { color: #e8c97a; }
+
+/* Explainer cards */
+.explainer-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--purple);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.explainer-summary {
+  cursor: pointer; list-style: none;
+  padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px;
+}
+.explainer-summary::-webkit-details-marker { display: none; }
+.explainer-summary:hover { background: var(--bg3); }
+.explainer-q { font-size: 14px; font-weight: 600; color: var(--text); }
+.explainer-body { padding: 0 16px 14px; border-top: 1px solid var(--border); }
+
+/* "Show more events" toggle */
+.more-events-details { margin-bottom: 10px; }
+.more-events-summary {
+  cursor: pointer; list-style: none;
+  padding: 10px 16px;
+  background: var(--bg3);
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  font-size: 13px; color: var(--muted);
+  text-align: center;
+}
+.more-events-summary::-webkit-details-marker { display: none; }
+.more-events-summary:hover { color: var(--text); }
+
+/* Scenario "what's next" grid */
+.scenario-next-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+@media (max-width: 700px) { .scenario-next-grid { grid-template-columns: 1fr; } }
+
+.scenario-next-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.scenario-next-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.scenario-next-desc { font-size: 11px; color: var(--muted); margin-bottom: 10px; line-height: 1.5; }
+.scenario-next-bar-row { display: flex; align-items: center; gap: 10px; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   MONEY PAGE (money.html)
+══════════════════════════════════════════════════════════════════════════════ */
+
+.money-country-header {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1px;
+  color: var(--muted);
+  padding: 6px 0 4px;
+  border-bottom: 1px solid var(--border);
+  margin: 16px 0 8px;
+}
+
+/* Contractor cards */
+.money-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.money-card[open] { border-color: var(--yellow); }
+
+.money-summary {
+  cursor: pointer; list-style: none;
+  padding: 12px 16px;
+}
+.money-summary::-webkit-details-marker { display: none; }
+.money-summary:hover { background: var(--bg3); }
+
+.money-summary-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 4px;
+}
+.money-name-block { display: flex; align-items: center; gap: 8px; }
+.money-name { font-size: 14px; font-weight: 600; }
+.money-meta-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.money-role-preview { font-size: 12px; color: var(--muted); }
+
+.ticker-chip {
+  display: inline-block;
+  background: rgba(56,139,253,.15);
+  color: var(--blue);
+  border: 1px solid rgba(56,139,253,.3);
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-size: 11px; font-weight: 700;
+  font-family: monospace;
+}
+
+.mention-chip {
+  display: inline-block;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 11px; color: var(--muted);
+}
+.mention-chip.mention-active {
+  background: rgba(210,153,34,.15);
+  color: var(--yellow);
+  border-color: rgba(210,153,34,.3);
+}
+
+.category-chip {
+  display: inline-block;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-size: 10px; color: var(--muted);
+}
+
+.money-body {
+  padding: 0 16px 14px;
+  border-top: 1px solid var(--border);
+}
+.money-section-label {
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .5px;
+  color: var(--muted); margin: 10px 0 4px;
+}
+.money-text { font-size: 13px; line-height: 1.65; }
+.highlight-text { color: #e8c97a; }
+
+.mention-item {
+  font-size: 12px; color: var(--muted);
+  padding: 2px 0; border-bottom: 1px solid var(--border);
+}
+.mention-item:last-child { border-bottom: none; }
+
+/* Arms exporters grid */
+.arms-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+@media (max-width: 700px) { .arms-grid { grid-template-columns: 1fr; } }
+
+.arms-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.arms-ally    { border-left: 3px solid #388bfd; }
+.arms-iran_supplier { border-left: 3px solid #f85149; }
+.arms-iran_supporter { border-left: 3px solid #e3823f; }
+.arms-key_player { border-left: 3px solid #d29922; }
+
+.arms-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.arms-flag { font-size: 20px; }
+.arms-name { font-size: 14px; font-weight: 600; flex: 1; }
+.arms-role-chip {
+  display: inline-block;
+  padding: 2px 8px; border-radius: 10px;
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+}
+.arms-role-ally         { background: rgba(56,139,253,.15); color: #79b8ff; }
+.arms-role-iran_supplier { background: rgba(248,81,73,.15); color: #ff7b72; }
+.arms-role-iran_supporter { background: rgba(227,130,63,.15); color: #ffa07a; }
+.arms-role-key_player   { background: rgba(210,153,34,.15); color: #e3b341; }
+.arms-detail { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+/* Financial impact table */
+.impact-header {
+  font-size: 12px; font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 6px 6px 0 0;
+  margin-bottom: 0;
+  text-transform: uppercase; letter-spacing: .5px;
+}
+.impact-win  { background: rgba(63,185,80,.15); color: #56d364; border: 1px solid rgba(63,185,80,.3); border-bottom: none; }
+.impact-lose { background: rgba(248,81,73,.15); color: #ff7b72; border: 1px solid rgba(248,81,73,.3); border-bottom: none; }
+
+.impact-row {
+  border: 1px solid var(--border);
+  border-top: none;
+  padding: 8px 12px;
+  background: var(--bg2);
+}
+.impact-row:last-child { border-radius: 0 0 6px 6px; }
+.impact-who { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.impact-how { font-size: 11px; color: var(--muted); margin-bottom: 4px; line-height: 1.5; }
+.impact-mag { display: inline-block; padding: 1px 6px; border-radius: 8px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+.impact-mag-high   { background: rgba(248,81,73,.15); color: #ff7b72; }
+.impact-mag-medium { background: rgba(210,153,34,.12); color: #e3b341; }
+.impact-mag-low    { background: rgba(139,148,158,.12); color: var(--muted); }
+
+/* Geographic chokepoint cards */
+.geo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+@media (max-width: 700px) { .geo-grid { grid-template-columns: 1fr; } }
+
+.geo-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  border-left: 3px solid var(--blue);
+}
+.geo-name { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.geo-stat  { font-size: 28px; font-weight: 800; color: var(--yellow); margin-bottom: 6px; }
+.geo-desc  { font-size: 12px; color: var(--muted); line-height: 1.6; }

@@ -1,0 +1,41 @@
+# Reddit and GDELT source configuration.
+
+reddit:
+  # Requires REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET in .env
+  enabled: true
+  subreddits:
+    - worldnews
+    - geopolitics
+    - CredibleDefense
+    - iran
+    - middleeast
+    - MilitaryPorn    # video evidence/open-source imagery
+  keywords:
+    - Iran
+    - IRGC
+    - Tehran
+    - Strait of Hormuz
+    - Hezbollah
+    - Houthi
+    - nuclear
+    - JCPOA
+    - Revolutionary Guard
+    - Khamenei
+    - Rouhani
+    - Israel Iran
+    - US Iran
+    - Persian Gulf
+  posts_per_subreddit: 25
+  sort: new               # new | hot | rising
+  time_filter: day        # hour | day | week
+
+gdelt:
+  # No API key required — public endpoint
+  enabled: true
+  query: >-
+    Iran OR IRGC OR "Persian Gulf" OR Hormuz OR Hezbollah OR Houthi OR
+    "Iranian military" OR "Iran nuclear" OR "Iranian drone"
+  max_records: 75         # max 250 per GDELT docs
+  timespan: 4h            # 15min | 30min | 1h | 4h | 24h | custom
+  sort: DateDesc          # DateDesc | ToneDesc | HybridRel
+  mode: ArtList           # ArticleList — returns article URLs + metadata

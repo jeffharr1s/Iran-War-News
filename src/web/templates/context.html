@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Context Primer — Iran War News{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Context Primer</h1>
+<p class="page-sub">Background reference for newcomers. Mention counts reflect recent event clusters only.</p>
+
+<div class="disclaimer">{{ ctx.note }}</div>
+
+{% if ctx.active_actors %}
+<div class="section-header">Active Actors</div>
+<div class="grid-2">
+{% for actor in ctx.active_actors %}
+<div class="card">
+  <div class="card-title">
+    {{ actor.name }}
+    <span class="tag">{{ actor.mention_count }} mention(s)</span>
+  </div>
+  {% if actor.description %}
+  <div class="card-body" style="color:var(--muted);">{{ actor.description }}</div>
+  {% endif %}
+</div>
+{% endfor %}
+</div>
+{% endif %}
+
+{% if ctx.key_locations %}
+<div class="section-header">Key Locations</div>
+<div class="grid-2">
+{% for loc in ctx.key_locations %}
+<div class="card">
+  <div class="card-title">
+    📍 {{ loc.name }}
+    <span class="tag">{{ loc.mention_count }} mention(s)</span>
+  </div>
+  {% if loc.description %}
+  <div class="card-body" style="color:var(--muted);">{{ loc.description }}</div>
+  {% endif %}
+</div>
+{% endfor %}
+</div>
+{% endif %}
+
+{% if ctx.key_terms %}
+<div class="section-header">Key Terms</div>
+<div class="grid-3">
+{% for t in ctx.key_terms %}
+<div class="card">
+  <div class="card-title" style="font-family:monospace; color:var(--yellow);">{{ t.term }}</div>
+  <div class="card-body" style="color:var(--muted);">{{ t.description }}</div>
+</div>
+{% endfor %}
+</div>
+{% endif %}
+
+{% if not ctx.active_actors and not ctx.key_locations %}
+<div class="empty-state">
+  <h3>No context data yet</h3>
+  <p>Run <code>python -m src.app refresh-once</code> to ingest data and build the context primer.</p>
+</div>
+{% endif %}
+
+<div style="font-size:11px; color:var(--border); margin-top:24px;">Generated {{ ctx.generated_at[:16] }}</div>
+{% endblock %}

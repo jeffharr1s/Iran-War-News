@@ -1,0 +1,31 @@
+# YouTube channels to monitor for official briefings and announcements.
+# Requires YOUTUBE_API_KEY in .env; if key is absent, YouTube ingestion is skipped.
+enabled: true
+max_results_per_channel: 10
+
+channel_ids:
+  # ── Official / Government ──────────────────────────────────────────────────────
+  - id: UCBi2mrWuNuyYy4gbM6fU18Q    # ABC News
+    name: ABC News
+    tags: [broadcast]
+
+  - id: UCupvZG-5ko_eiXAupbDfxWw    # CNN
+    name: CNN
+    tags: [broadcast]
+
+  - id: UCNye-wNBqNL5ZzHSJj3l8Bg    # Al Jazeera English
+    name: Al Jazeera English
+    tags: [regional, broadcast]
+
+  - id: UCIvaLZcfz3xt5VIgh7pWjLQ    # Pentagon / DoD
+    name: Department of Defense
+    tags: [us-military, official]
+
+  - id: UCddiUEpeqJcYeBxX1IVBKvQ    # US State Department
+    name: US Department of State
+    tags: [us-gov, official]
+
+  - id: UC0H-9wFeiyu0-NOTUSED         # Placeholder for IAEA (no official channel confirmed)
+    name: IAEA (placeholder — verify channel ID)
+    tags: [iaea, nuclear, official]
+    enabled: false

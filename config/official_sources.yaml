@@ -1,0 +1,96 @@
+# Official government and international organization sources.
+# type: rss | atom | api | disabled
+# If no official feed exists, set enabled: false with a TODO comment.
+sources:
+  # ── US Government ─────────────────────────────────────────────────────────────
+  - name: US Department of State Briefings
+    url: https://www.state.gov/rss-feeds/press-releases/
+    type: rss
+    enabled: true
+    tags: [us-gov, diplomacy]
+
+  - name: US CENTCOM Press Releases
+    url: https://www.centcom.mil/MEDIA/RSS/
+    type: rss
+    enabled: false   # 403 in live test — CENTCOM blocks automated requests
+    tags: [us-military]
+
+  - name: Pentagon / DoD News
+    url: https://www.defense.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=1&Site=945&max=10
+    type: rss
+    enabled: true
+    tags: [us-military]
+
+  - name: White House Statements
+    url: https://www.whitehouse.gov/feed/
+    type: rss
+    enabled: false   # 404 in live test — URL changed with new administration
+    # TODO: Verify current WH RSS URL at https://www.whitehouse.gov
+    tags: [us-gov, executive]
+
+  # ── UN / International Organizations ─────────────────────────────────────────
+  - name: UN News Centre
+    url: https://news.un.org/feed/subscribe/en/news/region/middle-east/feed/rss.xml
+    type: rss
+    enabled: true
+    tags: [un, international]
+
+  - name: IAEA News
+    url: https://www.iaea.org/feeds/topnews.xml
+    type: rss
+    enabled: false   # 404 in live test
+    # TODO: Verify current IAEA feed URL at https://www.iaea.org
+    tags: [iaea, nuclear]
+
+  - name: NATO News
+    url: https://www.nato.int/docu/en/news.xml
+    type: rss
+    enabled: false   # 404 in live test
+    # TODO: Verify current NATO feed URL at https://www.nato.int/cps/en/natohq/news.htm
+    tags: [nato, military-alliance]
+
+  # ── European Governments ──────────────────────────────────────────────────────
+  - name: UK Foreign Office News
+    url: https://www.gov.uk/search/news-and-communications.atom?organisations%5B%5D=foreign-commonwealth-development-office
+    type: atom
+    enabled: true
+    tags: [uk-gov, diplomacy]
+
+  # ── Israeli Government ────────────────────────────────────────────────────────
+  - name: IDF Spokesperson (Official)
+    # TODO: No official RSS/Atom feed found for IDF spokesperson statements.
+    # Official updates are posted to idf.il/en/mini-sites/idf-spokesperson/
+    # and social media. Implement via API or screen-reader when feed becomes available.
+    url: ""
+    type: disabled
+    enabled: false
+    tags: [idf, israel]
+
+  # ── Iranian Government ────────────────────────────────────────────────────────
+  - name: Iranian Ministry of Foreign Affairs
+    # TODO: No reliable English-language RSS feed available.
+    # Official site: https://en.mfa.gov.ir/ — no machine-readable feed detected.
+    url: ""
+    type: disabled
+    enabled: false
+    tags: [iran-gov, diplomacy]
+
+  - name: IRNA (Islamic Republic News Agency)
+    url: https://en.irna.ir/rss
+    type: rss
+    enabled: true
+    tags: [iran-state-media]
+
+  # ── Regional Governments ──────────────────────────────────────────────────────
+  - name: Saudi Ministry of Foreign Affairs
+    # TODO: No official English RSS feed detected for press releases.
+    url: ""
+    type: disabled
+    enabled: false
+    tags: [saudi, diplomacy]
+
+  - name: UAE WAM News Agency
+    url: https://wam.ae/en/rss-feed-en.xml
+    type: rss
+    enabled: true
+    tags: [uae, regional]

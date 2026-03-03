@@ -1,0 +1,145 @@
+# Watchlists used for keyword extraction, clustering, impact scoring,
+# and risk entity detection. Add terms freely.
+
+# ── High-impact keywords (weight: 1.0) ─────────────────────────────────────────
+high_impact:
+  - missile
+  - airstrike
+  - strike
+  - attack
+  - bomb
+  - explosion
+  - casualty
+  - casualties
+  - killed
+  - dead
+  - wounded
+  - invasion
+  - nuclear
+  - warhead
+  - ballistic
+  - cruise missile
+  - drone strike
+  - assassination
+  - bombardment
+  - naval strike
+  - carrier strike group
+
+# ── Medium-impact keywords (weight: 0.6) ────────────────────────────────────────
+medium_impact:
+  - deployed
+  - mobilized
+  - troops
+  - warship
+  - submarine
+  - aircraft carrier
+  - sanctions
+  - warning
+  - alert
+  - intercept
+  - scramble
+  - DEFCON
+  - evacuate
+  - blockade
+  - seizure
+  - hostage
+  - detained
+  - proxy
+  - retaliation
+  - escalation
+  - military exercise
+  - naval patrol
+  - air defense
+
+# ── Low-impact keywords (weight: 0.2) ───────────────────────────────────────────
+low_impact:
+  - statement
+  - briefing
+  - meeting
+  - talks
+  - negotiations
+  - diplomacy
+  - ceasefire
+  - agreement
+  - treaty
+  - sanctions relief
+  - envoy
+  - summit
+  - resolution
+  - communiqué
+  - protest
+  - demonstration
+
+# ── Entities to track ────────────────────────────────────────────────────────────
+entities:
+  - Iran
+  - IRGC
+  - Hezbollah
+  - Houthi
+  - Hamas
+  - Islamic Jihad
+  - Israel
+  - IDF
+  - United States
+  - CENTCOM
+  - Pentagon
+  - NATO
+  - UN
+  - IAEA
+  - Russia
+  - China
+  - Saudi Arabia
+  - UAE
+  - Khamenei
+  - Khamenei
+  - Netanyahu
+  - Biden
+  - Trump
+  - Blinken
+  - Austin
+
+# ── Locations to monitor ─────────────────────────────────────────────────────────
+locations:
+  - Tehran
+  - Isfahan
+  - Natanz
+  - Fordow
+  - Arak
+  - Strait of Hormuz
+  - Persian Gulf
+  - Red Sea
+  - Gulf of Aden
+  - Bab el-Mandeb
+  - Baghdad
+  - Damascus
+  - Beirut
+  - Gaza
+  - West Bank
+  - Riyadh
+  - Abu Dhabi
+  - Dubai
+  - Al Udeid Air Base
+  - Diego Garcia
+  - USS Dwight Eisenhower
+  - Israel
+  - Haifa
+  - Tel Aviv
+
+# ── Scenario trigger keywords ────────────────────────────────────────────────────
+# Used by the outlook/model.py to compute scenario probabilities.
+scenario_triggers:
+  regional_escalation:
+    positive: [strike, attack, missile, airstrike, retaliation, escalate, bomb, explosion, invasion, deployed, naval, warship]
+    negative: [ceasefire, negotiations, talks, de-escalation, agreement, diplomatic, withdraw]
+
+  us_allied_retaliation:
+    positive: [US forces, American military, military base, aircraft carrier, drone attack, Houthi, Hezbollah, proxy attack, base attack]
+    negative: [ceasefire, withdrawal, de-escalation, truce]
+
+  de_escalation:
+    positive: [ceasefire, negotiations, talks, diplomatic, agreement, withdraw, truce, envoy, summit]
+    negative: [strike, attack, missile, escalate, retaliation, invasion]
+
+  regime_instability:
+    positive: [protest, unrest, uprising, opposition, crackdown, dissent, instability, riot, revolution]
+    negative: [stability, unity, consolidation, order restored]

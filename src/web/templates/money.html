@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Follow the Money — Iran War News{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Follow the Money</h1>
+<p class="page-sub">Who profits from this conflict, who loses, and why financial incentives shape the war's trajectory. All data is factual and drawn from public sources. This is not investment advice.</p>
+
+<div class="disclaimer">
+  Financial analysis for geopolitical understanding only. Company names and ticker symbols are for identification purposes.
+  This is investigative context — not financial advice. Consult a licensed advisor before making any financial decisions.
+</div>
+
+<!-- ── Defense Contractors ──────────────────────────────────────────────────── -->
+<div class="section-header">Defense Contractors — Who Builds the Weapons</div>
+<p style="font-size:12px;color:var(--muted);margin-bottom:16px;">
+  Mention count = how many ingested news items reference this contractor in the last 7 days.
+  Combat-proven systems generate multi-year production backlogs.
+</p>
+
+{% set countries = [("us","USA"),("israel","Israel"),("gulf","Gulf")] %}
+{% for country_key, country_label in countries %}
+  {% set group = contractors | selectattr("country", "equalto", country_key) | list %}
+  {% if group %}
+  <div class="money-country-header">{{ country_label }}</div>
+  {% for c in group %}
+  <details class="money-card">
+    <summary class="money-summary">
+      <div class="money-summary-row">
+        <div class="money-name-block">
+          {% if c.ticker %}
+            <span class="ticker-chip">{{ c.ticker }}</span>
+          {% endif %}
+          <span class="money-name">{{ c.name }}</span>
+        </div>
+        <div class="money-meta-right">
+          {% if c.mention_count > 0 %}
+            <span class="mention-chip mention-active">{{ c.mention_count }} mention(s)</span>
+          {% else %}
+            <span class="mention-chip">0 mentions</span>
+          {% endif %}
+          <span class="category-chip">{{ c.category_label }}</span>
+          <span class="expand-hint">&#9658; expand</span>
+        </div>
+      </div>
+      <div class="money-role-preview">{{ c.role[:120] }}{% if c.role|length > 120 %}…{% endif %}</div>
+    </summary>
+    <div class="money-body">
+      <div class="money-section-label">What They Make</div>
+      <p class="money-text">{{ c.role }}</p>
+
+      <div class="money-section-label" style="margin-top:12px;">Why This Conflict Matters to Them</div>
+      <p class="money-text highlight-text">{{ c.why_relevant }}</p>
+
+      {% if c.sample_titles %}
+      <div class="money-section-label" style="margin-top:12px;">Recent News Mentions</div>
+      {% for title in c.sample_titles %}
+        <div class="mention-item">&#8250; {{ title }}</div>
+      {% endfor %}
+      {% endif %}
+    </div>
+  </details>
+  {% endfor %}
+  {% endif %}
+{% endfor %}
+
+<!-- ── Arms Exporters ───────────────────────────────────────────────────────── -->
+<div class="section-header">State-Level Arms Trade — The "Lords of War"</div>
+<p style="font-size:12px;color:var(--muted);margin-bottom:16px;">
+  Modern arms dealing is primarily government-to-government. The US DSCA publicly announces every major Foreign Military Sale.
+  SIPRI tracks all transfers. Viktor Bout was small-time — the real action is in billion-dollar state contracts.
+</p>
+
+<div class="arms-grid">
+{% for ae in arms_exporters %}
+<div class="arms-card arms-{{ ae.role }}">
+  <div class="arms-header">
+    <span class="arms-flag">{{ ae.flag }}</span>
+    <span class="arms-name">{{ ae.name }}</span>
+    <span class="arms-role-chip arms-role-{{ ae.role }}">
+      {% if ae.role == "ally" %}US Ally
+      {% elif ae.role == "iran_supplier" %}Iran Supplier
+      {% elif ae.role == "iran_supporter" %}Iran Supporter
+      {% elif ae.role == "key_player" %}Key Player
+      {% endif %}
+    </span>
+  </div>
+  <p class="arms-detail">{{ ae.detail }}</p>
+</div>
+{% endfor %}
+</div>
+
+<!-- ── Who Benefits / Who Loses ─────────────────────────────────────────────── -->
+<div class="section-header">Financial Winners &amp; Losers</div>
+
+<div class="grid-2">
+  <!-- Winners -->
+  <div>
+    <div class="impact-header impact-win">&#9650; Benefits from Conflict</div>
+    {% for item in financial_impact.benefits %}
+    <div class="impact-row impact-win-row">
+      <div class="impact-who">{{ item.who }}</div>
+      <div class="impact-how">{{ item.how }}</div>
+      <div class="impact-mag impact-mag-{{ item.magnitude }}">{{ item.magnitude }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Losers -->
+  <div>
+    <div class="impact-header impact-lose">&#9660; Harmed by Conflict</div>
+    {% for item in financial_impact.loses %}
+    <div class="impact-row impact-lose-row">
+      <div class="impact-who">{{ item.who }}</div>
+      <div class="impact-how">{{ item.how }}</div>
+      <div class="impact-mag impact-mag-{{ item.magnitude }}">{{ item.magnitude }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- ── Key Chokepoints ─────────────────────────────────────────────────────── -->
+<div class="section-header">The Financial Geography of This Conflict</div>
+<div class="geo-grid">
+  <div class="geo-card">
+    <div class="geo-name">Strait of Hormuz</div>
+    <div class="geo-stat">~20%</div>
+    <div class="geo-desc">of global seaborne oil transits this 21-mile strait daily. Iran can threaten to close it. The US 5th Fleet exists to keep it open. A single week of closure = global recession risk.</div>
+  </div>
+  <div class="geo-card">
+    <div class="geo-name">Red Sea / Suez Canal</div>
+    <div class="geo-stat">~12%</div>
+    <div class="geo-desc">of global trade normally passes through Suez. Houthi attacks (Iran-backed) forced ships to reroute around Africa. Egypt lost ~40% of Suez Canal revenue. Shipping costs surged 200-300%.</div>
+  </div>
+  <div class="geo-card">
+    <div class="geo-name">US Foreign Military Sales</div>
+    <div class="geo-stat">$238B+</div>
+    <div class="geo-desc">in pending US arms sales globally, a record. Gulf states (Saudi Arabia, UAE, Qatar, Kuwait) account for a large share. Every conflict in the region drives new orders and accelerates pending deliveries.</div>
+  </div>
+  <div class="geo-card">
+    <div class="geo-name">Iran's Oil Revenue (Blocked)</div>
+    <div class="geo-stat">~$50B/yr</div>
+    <div class="geo-desc">estimated lost oil revenue annually due to sanctions. Iran sells sanctioned oil to China at a ~30% discount. Lifting sanctions would transform Iran's economy — this is what Iran wants in any deal.</div>
+  </div>
+</div>
+
+{% endblock %}

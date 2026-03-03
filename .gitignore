@@ -1,0 +1,9 @@
+﻿.venv/
+__pycache__/
+*.pyc
+.env
+.vscode/
+data/*.db
+data/*.db-wal
+data/*.db-shm
+.claude/

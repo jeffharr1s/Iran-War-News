@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+{% block title %}Timeline — Iran War News{% endblock %}
+
+{% block content %}
+<h1 class="page-title">The Full Picture</h1>
+<p class="page-sub">How we got here &rarr; where we are now &rarr; what comes next.</p>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     SECTION 1 — HOW WE GOT HERE (Historical Arc)
+════════════════════════════════════════════════════════════════════════════ -->
+<div class="arc-header">
+  <div class="arc-title">&#9654; How We Got Here</div>
+  <div class="arc-sub">Key events from 1953 to today. Filter by type to focus on specific threads.</div>
+</div>
+
+<!-- Category filter -->
+<div class="cat-filter-bar">
+  <a href="/timeline?cat=all&hours={{ hours }}"
+     class="cat-btn {% if selected_cat == 'all' %}cat-btn-active{% endif %}">All</a>
+  {% for key, cat in categories.items() %}
+  <a href="/timeline?cat={{ key }}&hours={{ hours }}"
+     class="cat-btn cat-btn-{{ key }} {% if selected_cat == key %}cat-btn-active cat-btn-active-{{ key }}{% endif %}">
+    {{ cat.icon }} {{ cat.label }}
+  </a>
+  {% endfor %}
+</div>
+
+<!-- Historical milestone timeline -->
+<div class="hist-timeline">
+  {% set current_year = namespace(val="") %}
+  {% for m in milestones %}
+    {% if m.year != current_year.val %}
+      {% set current_year.val = m.year %}
+      <div class="hist-year-marker">{{ m.year }}</div>
+    {% endif %}
+
+    <details class="hist-milestone significance-{{ m.significance }} cat-{{ m.category }}">
+      <summary class="hist-summary">
+        <div class="hist-dot cat-dot-{{ m.category }}"></div>
+        <div class="hist-content">
+          <div class="hist-meta-row">
+            <span class="hist-date">{{ m.date }}</span>
+            <span class="cat-chip cat-chip-{{ m.category }}">
+              {{ categories[m.category].icon }} {{ categories[m.category].label }}
+            </span>
+            {% if m.significance == "critical" %}
+              <span class="sig-chip sig-critical">&#9733; Critical</span>
+            {% elif m.significance == "major" %}
+              <span class="sig-chip sig-major">Major</span>
+            {% endif %}
+            <span class="expand-hint">&#9658; expand</span>
+          </div>
+          <div class="hist-headline">{{ m.headline }}</div>
+          <div class="hist-actors">
+            {% for actor in m.actors[:4] %}
+              <span class="actor-chip">{{ actor }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      </summary>
+      <div class="hist-body">
+        <div class="hist-section-label">What Happened</div>
+        <p class="hist-text">{{ m.summary }}</p>
+        <div class="hist-section-label why-label">Why It Matters to the Current Situation</div>
+        <p class="hist-text why-text">{{ m.why_it_matters }}</p>
+      </div>
+    </details>
+  {% endfor %}
+</div>
+
+<!-- Background explainers -->
+<div class="arc-header" style="margin-top:32px;">
+  <div class="arc-title">&#63; Key Questions Answered</div>
+  <div class="arc-sub">Why is Israel involved? Is this really about nuclear weapons? Why did Trump blow up the deal?</div>
+</div>
+{% for exp in explainers %}
+<details class="explainer-card">
+  <summary class="explainer-summary">
+    <span class="explainer-q">{{ exp.question }}</span>
+    <span class="expand-hint">&#9658; expand</span>
+  </summary>
+  <div class="explainer-body">
+    <p class="hist-text">{{ exp.answer }}</p>
+  </div>
+</details>
+{% endfor %}
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     SECTION 2 — WHERE WE ARE NOW (Live Events)
+════════════════════════════════════════════════════════════════════════════ -->
+<div class="arc-header" style="margin-top:40px;">
+  <div class="arc-title">&#9679; Where We Are Now</div>
+  <div class="arc-sub">
+    Top recent events, ranked by impact. Expand any entry for sources, bias analysis, and write-up.
+  </div>
+</div>
+
+<div class="filter-bar" style="margin-bottom:16px;">
+  <div class="filter-group">
+    <label>Time window</label>
+    <select onchange="window.location='/timeline?hours='+this.value+'&cat={{ selected_cat }}'">
+      {% for h in [12, 24, 48, 72, 168, 336] %}
+      <option value="{{ h }}" {% if h == hours %}selected{% endif %}>{{ h }}h</option>
+      {% endfor %}
+    </select>
+  </div>
+  <span style="color:var(--muted);font-size:12px;align-self:center;">{{ entries|length }} event(s)</span>
+</div>
+
+{% if entries %}
+  <!-- Show top events by impact; remaining collapsed under a "show more" -->
+  {% for e in entries[:10] %}
+  <details class="timeline-details status-{{ e.status|lower }}">
+    <summary class="timeline-summary-row">
+      <div class="tl-dot"></div>
+      <div class="tl-content">
+        <div class="tl-meta-row">
+          <span class="tl-time">{{ e.first_seen_fmt }}</span>
+          <span class="badge badge-{{ e.status|lower }}">{{ e.status }}</span>
+          {% if e.credibility %}
+            <span class="cred-chip {{ e.credibility.css }}">{{ e.credibility.label }}</span>
+          {% endif %}
+          <span class="expand-hint">&#9658; expand</span>
+        </div>
+        <div class="tl-headline">{{ e.headline }}</div>
+        <div class="tl-teaser">{{ e.summary if e.summary else "" }}</div>
+        <div class="tl-stats">
+          <span>{{ e.source_count }} source(s)</span>
+          <span>Confidence: {{ e.confidence_label }}</span>
+          <span>Impact: {{ (e.impact_score * 100)|round|int }}%</span>
+          {% if e.entities %}<span>{{ e.entities[:3]|join(' &middot; ') }}</span>{% endif %}
+        </div>
+      </div>
+    </summary>
+
+    <div class="tl-body">
+      <div class="writeup-box">
+        <div class="writeup-label">Full Write-up</div>
+        <p class="writeup-text">{{ e.writeup }}</p>
+      </div>
+
+      {% if e.credibility %}
+      <div class="cred-detail">
+        <div class="cred-bar-row">
+          <div class="cred-label-text">Credibility: <strong>{{ e.credibility.label }}</strong></div>
+          <div class="cred-bar-wrap">
+            <div class="cred-bar">
+              {% set cp = (e.credibility.score * 100)|round|int %}
+              <div class="cred-fill {% if cp >= 70 %}cred-fill-high{% elif cp >= 40 %}cred-fill-mid{% else %}cred-fill-low{% endif %}" style="width:{{ cp }}%"></div>
+            </div>
+          </div>
+          <div class="cred-pct">{{ cp }}%</div>
+        </div>
+        <p class="cred-desc">{{ e.credibility.description }}</p>
+        {% for flag in e.credibility.flags %}
+          <p class="cred-flag">&#9888; {{ flag }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if e.items_enriched %}
+      <div class="sources-section">
+        <div class="sources-label">Sources ({{ e.items_enriched|length }})</div>
+        {% for it in e.items_enriched %}
+        <div class="source-row">
+          <div class="source-row-header">
+            <span class="badge badge-{{ it.source_type }}">{{ it.source_type }}</span>
+            {% if it.bias %}
+              <span class="bias-chip-sm {{ it.bias.css }}">{{ it.bias.short }}</span>
+            {% endif %}
+            <span class="source-name">{{ it.source_name }}</span>
+            {% if it.published_at %}<span class="source-date">{{ it.published_at[:16] }}</span>{% endif %}
+          </div>
+          <div class="source-title-row">
+            {% if it.url %}
+              <a href="{{ it.url }}" target="_blank" class="source-link">{{ it.title }}</a>
+            {% else %}
+              <span>{{ it.title }}</span>
+            {% endif %}
+          </div>
+          {% if it.bias and it.bias.note %}
+            <div class="source-bias-note">{{ it.bias.note }}</div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div style="margin-top:10px;">
+        <a href="/event/{{ e.event_id }}" class="btn btn-sm">Full Detail &rarr;</a>
+      </div>
+    </div>
+  </details>
+  {% endfor %}
+
+  {% if entries|length > 10 %}
+  <details class="more-events-details">
+    <summary class="more-events-summary">
+      + {{ entries|length - 10 }} more events in this window &#9658; click to expand
+    </summary>
+    <div>
+    {% for e in entries[10:] %}
+    <details class="timeline-details status-{{ e.status|lower }}">
+      <summary class="timeline-summary-row">
+        <div class="tl-dot"></div>
+        <div class="tl-content">
+          <div class="tl-meta-row">
+            <span class="tl-time">{{ e.first_seen_fmt }}</span>
+            <span class="badge badge-{{ e.status|lower }}">{{ e.status }}</span>
+            <span class="expand-hint">&#9658; expand</span>
+          </div>
+          <div class="tl-headline">{{ e.headline }}</div>
+        </div>
+      </summary>
+      <div class="tl-body">
+        <p class="writeup-text">{{ e.writeup }}</p>
+        <div style="margin-top:8px;">
+          <a href="/event/{{ e.event_id }}" class="btn btn-sm">Full Detail &rarr;</a>
+        </div>
+      </div>
+    </details>
+    {% endfor %}
+    </div>
+  </details>
+  {% endif %}
+{% else %}
+  <div class="empty-state">
+    <h3>No events in this window</h3>
+    <p>Extend the time window or run <code>python -m src.app refresh-once</code>.</p>
+  </div>
+{% endif %}
+
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     SECTION 3 — WHAT COMES NEXT (Scenario Predictions)
+════════════════════════════════════════════════════════════════════════════ -->
+<div class="arc-header" style="margin-top:40px;">
+  <div class="arc-title">&#9650; What Comes Next — Scenario Probabilities</div>
+  <div class="arc-sub">
+    Rule-based model. Not predictions — evidence-weighted estimates from recent event patterns.
+    The natural flow of things given what's happened so far.
+  </div>
+</div>
+
+<div class="disclaimer" style="margin-bottom:16px;">
+  These are computed estimates from a keyword model — not expert analysis. Do not act on these values.
+</div>
+
+{% if scenarios %}
+<div class="scenario-next-grid">
+{% for s in scenarios %}
+  {% set pct = (s.probability * 100)|round|int %}
+  <div class="scenario-next-card">
+    <div class="scenario-next-name">{{ s.display_name }}</div>
+    <div class="scenario-next-desc">{{ s.description }}</div>
+    <div class="scenario-next-bar-row">
+      <div class="prob-bar-wrap" style="flex:1;">
+        <div class="prob-bar">
+          <div class="prob-fill {% if pct >= 60 %}prob-fill-high{% elif pct >= 35 %}prob-fill-mid{% else %}prob-fill-low{% endif %}"
+               style="width:{{ pct }}%"></div>
+        </div>
+      </div>
+      <div class="prob-pct" style="color:{% if pct >= 60 %}var(--red){% elif pct >= 35 %}var(--yellow){% else %}var(--blue){% endif %}; font-size:16px; min-width:44px;">
+        {{ s.probability_pct }}
+      </div>
+    </div>
+    {% if s.ts %}<div style="font-size:10px;color:var(--muted);margin-top:4px;">Updated {{ s.ts[:16] }}</div>{% endif %}
+  </div>
+{% endfor %}
+</div>
+<div style="margin-top:12px; font-size:12px; color:var(--muted);">
+  For detailed evidence breakdown: <a href="/outlook" class="source-link">Full Outlook page &rarr;</a>
+</div>
+{% endif %}
+
+{% endblock %}

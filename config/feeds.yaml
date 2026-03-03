@@ -1,0 +1,62 @@
+# RSS/Atom feeds to ingest.
+# Add or remove feeds freely; the ingestion engine will poll all enabled entries.
+feeds:
+  # ── Wire Services ─────────────────────────────────────────────────────────────
+  - name: Reuters World
+    # Note: feeds.reuters.com is deprecated; using their sitemap-based feed
+    url: https://feeds.reuters.com/reuters/worldNews
+    enabled: false   # DNS failure in live test — replace with working mirror if needed
+    tags: [wire, world]
+
+  - name: AP News Top Headlines
+    url: https://rsshub.app/apnews/topics/middle-east
+    enabled: false   # 403 in live test — AP has no public RSS; disable until mirror found
+    tags: [wire, middle-east]
+
+  - name: BBC News Middle East
+    url: https://feeds.bbci.co.uk/news/world/middle_east/rss.xml
+    enabled: true
+    tags: [broadcast, middle-east]
+
+  # ── Iran-specific ─────────────────────────────────────────────────────────────
+  - name: Al Jazeera Middle East
+    url: https://www.aljazeera.com/xml/rss/all.xml
+    enabled: true
+    tags: [regional, middle-east]
+
+  - name: Tehran Times
+    url: https://www.tehrantimes.com/rss
+    enabled: true
+    tags: [iran, state-adjacent]
+
+  - name: Iran International
+    url: https://www.iranintl.com/en/rss
+    enabled: true
+    tags: [iran, opposition-leaning]
+
+  # ── Defense & Security ────────────────────────────────────────────────────────
+  - name: Defense News
+    url: https://www.defensenews.com/arc/outboundfeeds/rss/
+    enabled: true
+    tags: [defense, analysis]
+
+  - name: The Drive War Zone
+    url: https://www.thedrive.com/the-war-zone/feed
+    enabled: true
+    tags: [defense, military]
+
+  - name: Bellingcat
+    url: https://www.bellingcat.com/feed/
+    enabled: true
+    tags: [osint, verification]
+
+  # ── Regional / Arabic ─────────────────────────────────────────────────────────
+  - name: Middle East Eye
+    url: https://www.middleeasteye.net/rss
+    enabled: true
+    tags: [regional]
+
+  - name: Haaretz English
+    url: https://www.haaretz.com/cmlink/1.4526872
+    enabled: true
+    tags: [israel, regional]

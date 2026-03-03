@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Briefing — Iran War News{% endblock %}
+
+{% block content %}
+<h1 class="page-title">What Matters Now</h1>
+<p class="page-sub">Top events ranked by impact × confidence. Click any card to expand the full write-up and sources.</p>
+
+<div class="disclaimer">{{ briefing.disclaimer }}</div>
+
+<!-- ── Top Events ──────────────────────────────────────────────────────────── -->
+<div class="section-header">Top {{ briefing.top_events|length }} Events</div>
+
+{% if briefing.top_events %}
+  {% for ev in briefing.top_events %}
+  <details class="event-details">
+    <summary class="event-summary">
+      <div class="summary-row">
+        <span class="badge badge-{{ ev.status|lower }}">{{ ev.status }}</span>
+        {% if ev.dominant_bias %}
+          <span class="bias-chip {{ ev.dominant_bias.css }}">{{ ev.dominant_bias.short }}</span>
+        {% endif %}
+        {% if ev.credibility %}
+          <span class="cred-chip {{ ev.credibility.css }}">{{ ev.credibility.label }}</span>
+        {% endif %}
+        <span class="summary-time">{{ ev.first_seen_fmt }}</span>
+        <span class="expand-hint">▸ click to expand</span>
+      </div>
+      <div class="summary-headline">{{ ev.headline }}</div>
+      <div class="summary-teaser">
+        {{ ev.summary if ev.summary else "No summary available." }}
+      </div>
+      <div class="summary-meta">
+        <span>{{ ev.source_count }} source(s)</span>
+        <span>Confidence: {{ (ev.confidence_score * 100)|round|int }}%</span>
+        <span>Impact: {{ (ev.impact_score * 100)|round|int }}%</span>
+        {% if ev.impact_keywords %}
+          <span>Keywords: {{ ev.impact_keywords | join(', ') }}</span>
+        {% endif %}
+      </div>
+    </summary>
+
+    <!-- ── Expanded full content ── -->
+    <div class="event-body">
+
+      <!-- Write-up -->
+      <div class="writeup-box">
+        <div class="writeup-label">Analysis Write-up</div>
+        <p class="writeup-text">{{ ev.writeup }}</p>
+      </div>
+
+      <!-- Credibility detail -->
+      {% if ev.credibility %}
+      <div class="cred-detail">
+        <div class="cred-bar-row">
+          <div class="cred-label-text">Credibility: <strong>{{ ev.credibility.label }}</strong></div>
+          <div class="cred-bar-wrap">
+            <div class="cred-bar">
+              {% set cp = (ev.credibility.score * 100)|round|int %}
+              <div class="cred-fill {% if cp >= 70 %}cred-fill-high{% elif cp >= 40 %}cred-fill-mid{% else %}cred-fill-low{% endif %}" style="width:{{ cp }}%"></div>
+            </div>
+          </div>
+          <div class="cred-pct">{{ cp }}%</div>
+        </div>
+        <p class="cred-desc">{{ ev.credibility.description }}</p>
+        {% for flag in ev.credibility.flags %}
+          <p class="cred-flag">⚠ {{ flag }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Source bias breakdown -->
+      {% if ev.dominant_bias %}
+      <div class="bias-detail">
+        <div class="bias-header {{ ev.dominant_bias.css }}">
+          <strong>Source Origin: {{ ev.dominant_bias.label }}</strong>
+        </div>
+        <p class="bias-note">{{ ev.dominant_bias.note }}</p>
+      </div>
+      {% endif %}
+
+      <!-- Confidence / impact bars -->
+      <div class="score-row">
+        <div class="score-bar-wrap">
+          <div class="score-label"><span>Confidence</span><span>{{ (ev.confidence_score * 100)|round|int }}%</span></div>
+          <div class="score-bar"><div class="score-fill-conf" style="width:{{ (ev.confidence_score * 100)|round|int }}%"></div></div>
+        </div>
+        <div class="score-bar-wrap">
+          <div class="score-label"><span>Impact</span><span>{{ (ev.impact_score * 100)|round|int }}%</span></div>
+          <div class="score-bar"><div class="score-fill-impact" style="width:{{ (ev.impact_score * 100)|round|int }}%"></div></div>
+        </div>
+      </div>
+
+      <!-- All sources with bias chips -->
+      {% if ev.items_enriched %}
+      <div class="sources-section">
+        <div class="sources-label">All Sources ({{ ev.items_enriched|length }})</div>
+        {% for it in ev.items_enriched %}
+        <div class="source-row">
+          <div class="source-row-header">
+            <span class="badge badge-{{ it.source_type }}">{{ it.source_type }}</span>
+            {% if it.bias %}
+              <span class="bias-chip-sm {{ it.bias.css }}">{{ it.bias.short }}</span>
+            {% endif %}
+            <span class="source-name">{{ it.source_name }}</span>
+            {% if it.published_at %}<span class="source-date">{{ it.published_at[:16] }}</span>{% endif %}
+          </div>
+          <div class="source-title-row">
+            {% if it.url %}
+              <a href="{{ it.url }}" target="_blank" class="source-link">{{ it.title }}</a>
+            {% else %}
+              <span>{{ it.title }}</span>
+            {% endif %}
+          </div>
+          {% if it.bias and it.bias.note %}
+            <div class="source-bias-note">{{ it.bias.note }}</div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div style="margin-top:12px;">
+        <a href="/event/{{ ev.event_id }}" class="btn btn-sm">Full Event Detail &rarr;</a>
+      </div>
+    </div>
+  </details>
+  {% endfor %}
+{% else %}
+  <div class="empty-state"><h3>No events yet</h3><p>Run <code>python -m src.app refresh-once</code></p></div>
+{% endif %}
+
+<!-- ── Scenarios ──────────────────────────────────────────────────────────── -->
+<div class="section-header">Scenario Outlook</div>
+<div class="grid-2">
+{% for s in briefing.scenarios %}
+<div class="prob-card">
+  <div class="prob-name">{{ s.display_name }}</div>
+  <div class="prob-row">
+    <div class="prob-bar-wrap">
+      <div class="prob-bar">
+        {% set pct = (s.probability * 100)|round|int %}
+        <div class="prob-fill {% if pct >= 60 %}prob-fill-high{% elif pct >= 35 %}prob-fill-mid{% else %}prob-fill-low{% endif %}"
+             style="width:{{ pct }}%"></div>
+      </div>
+    </div>
+    <div class="prob-pct">{{ s.probability_pct }}</div>
+  </div>
+  <div style="font-size:11px; color:var(--muted); margin-top:4px;">Updated {{ s.ts }}</div>
+</div>
+{% endfor %}
+</div>
+
+<!-- ── Risk Watchlist ─────────────────────────────────────────────────────── -->
+{% if briefing.risk_entities or briefing.risk_locations %}
+<div class="section-header">Risk Watchlist <span style="font-weight:400;font-size:11px;">(observed mentions — no advice implied)</span></div>
+<div class="grid-2">
+  <div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Entities</div>
+    <div class="watchlist-grid">
+      {% for e in briefing.risk_entities %}<div class="watchlist-chip">{{ e.name }} <span class="count">{{ e.mention_count }}</span></div>{% endfor %}
+    </div>
+  </div>
+  <div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Locations</div>
+    <div class="watchlist-grid">
+      {% for loc in briefing.risk_locations %}<div class="watchlist-chip">{{ loc.name }} <span class="count">{{ loc.mention_count }}</span></div>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
